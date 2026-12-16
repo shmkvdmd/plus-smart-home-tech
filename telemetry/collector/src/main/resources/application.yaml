@@ -1,14 +1,11 @@
-server:
-  port: 8080
-grpc:
-  server:
-    port: 59091
-    security:
-      enabled: false
-
-app:
-  kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
-    topics:
-      sensors: telemetry.sensors.v1
-      hubs: telemetry.hubs.v1
+spring:
+  application:
+    name: collector
+  config:
+    import: configserver:http://localhost:8888
+  cloud:
+    config:
+      fail-fast: true
+      retry:
+        useRandomPolicy: true
+        max-interval: 6000

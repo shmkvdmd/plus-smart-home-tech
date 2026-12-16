@@ -1,19 +1,11 @@
 spring:
-  main:
-    web-application-type: none
-
-app:
-  kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
-
-    consumer:
-      group-id: aggregator
-      auto-offset-reset: earliest
-      enable-auto-commit: false
-
-    producer:
-      client-id: aggregator
-
-    topics:
-      sensors: telemetry.sensors.v1
-      snapshots: telemetry.snapshots.v1
+  application:
+    name: aggregator
+  config:
+    import: configserver:http://localhost:8888
+  cloud:
+    config:
+      fail-fast: true
+      retry:
+        useRandomPolicy: true
+        max-interval: 6000
