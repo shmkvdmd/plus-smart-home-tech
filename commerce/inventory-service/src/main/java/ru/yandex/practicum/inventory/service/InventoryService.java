@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.inventory.dto.*;
-import ru.yandex.practicum.inventory.entity.Inventory;
+import ru.yandex.practicum.inventory.entity.InventoryItem;
 import ru.yandex.practicum.inventory.exception.*;
 import ru.yandex.practicum.inventory.repository.InventoryRepository;
 
@@ -28,41 +28,41 @@ public class InventoryService {
         if (repository.findByProductId(request.productId()).isPresent()) {
             throw new IllegalArgumentException("Складская запись для товара уже существует");
         }
-        Inventory inventory = new Inventory();
-        inventory.setProductId(request.productId());
-        inventory.setQuantity(request.quantity());
-        return toDto(repository.save(inventory));
+        InventoryItem inventoryItem = new InventoryItem();
+        inventoryItem.setProductId(request.productId());
+        inventoryItem.setQuantity(request.quantity());
+        return toDto(repository.save(inventoryItem));
     }
 
     @Transactional
     public InventoryDto update(UpdateInventoryRequest request) {
-        Inventory inventory = getInventory(request.productId());
-        if (request.quantity() < inventory.getReservedQuantity()) {
+        InventoryItem inventoryItem = getInventory(request.productId());
+        if (request.quantity() < inventoryItem.getReservedQuantity()) {
             throw new IllegalArgumentException("Количество не может быть меньше зарезервированного остатка");
         }
-        inventory.setQuantity(request.quantity());
-        return toDto(repository.save(inventory));
+        inventoryItem.setQuantity(request.quantity());
+        return toDto(repository.save(inventoryItem));
     }
 
     @Transactional
     public ReserveResponse reserve(ReserveRequest request) {
-        Inventory inventory = getInventory(request.productId());
-        int available = inventory.getQuantity() - inventory.getReservedQuantity();
+        InventoryItem inventoryItem = getInventory(request.productId());
+        int available = inventoryItem.getQuantity() - inventoryItem.getReservedQuantity();
         if (available < request.quantity()) {
             throw new InsufficientStockException("Недостаточно товара на складе");
         }
-        inventory.setReservedQuantity(inventory.getReservedQuantity() + request.quantity());
-        repository.save(inventory);
-        return new ReserveResponse(true, inventory.getQuantity() - inventory.getReservedQuantity(), "Товар зарезервирован");
+        inventoryItem.setReservedQuantity(inventoryItem.getReservedQuantity() + request.quantity());
+        repository.save(inventoryItem);
+        return new ReserveResponse(true, inventoryItem.getQuantity() - inventoryItem.getReservedQuantity(), "Товар зарезервирован");
     }
 
-    private Inventory getInventory(Long productId) {
+    private InventoryItem getInventory(Long productId) {
         return repository.findByProductId(productId)
                 .orElseThrow(() -> new NotFoundException("Складская запись не найдена"));
     }
 
-    private InventoryDto toDto(Inventory inventory) {
-        return new InventoryDto(inventory.getId(), inventory.getProductId(), inventory.getQuantity(),
-                inventory.getReservedQuantity(), inventory.getQuantity() - inventory.getReservedQuantity());
+    private InventoryDto toDto(InventoryItem inventoryItem) {
+        return new InventoryDto(inventoryItem.getId(), inventoryItem.getProductId(), inventoryItem.getQuantity(),
+                inventoryItem.getReservedQuantity(), inventoryItem.getQuantity() - inventoryItem.getReservedQuantity());
     }
 }

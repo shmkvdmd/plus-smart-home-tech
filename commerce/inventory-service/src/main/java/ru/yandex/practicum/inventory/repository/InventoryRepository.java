@@ -2,8 +2,8 @@ package ru.yandex.practicum.inventory.repository;
 
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
-import ru.yandex.practicum.inventory.entity.Inventory;
+import ru.yandex.practicum.inventory.entity.InventoryItem;
 
-public interface InventoryRepository extends JpaRepository<Inventory, Long> {
-    Optional<Inventory> findByProductId(Long productId);
+public interface InventoryRepository extends JpaRepository<InventoryItem, Long> {
+    Optional<InventoryItem> findByProductId(Long productId);
 }

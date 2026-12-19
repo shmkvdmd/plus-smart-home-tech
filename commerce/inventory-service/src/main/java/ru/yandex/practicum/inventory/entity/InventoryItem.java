@@ -8,7 +8,7 @@ import lombok.Setter;
 @Entity
 @Table(name = "inventory", uniqueConstraints = @UniqueConstraint(columnNames = "product_id"))
 @Getter @Setter @NoArgsConstructor
-public class Inventory {
+public class InventoryItem {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(name = "product_id", nullable = false, unique = true)
