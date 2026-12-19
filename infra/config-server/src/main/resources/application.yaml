@@ -11,9 +11,10 @@ spring:
             - classpath:config/telemetry/{application}
             - classpath:config/commerce
             - classpath:config/commerce/{application}
+            - classpath:config/infra/{application}
 
 server:
-  port: 8888
+  port: 0
 
 eureka:
   client:
