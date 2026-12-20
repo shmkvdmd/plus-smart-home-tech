@@ -141,7 +141,7 @@ class GatewaySecurityConfigTest {
                 .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "Authorization")
                 .exchange()
                 .expectStatus().isOk()
-                .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "*")
+                .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:8443")
                 .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS, "Authorization");
     }
 
@@ -153,7 +153,7 @@ class GatewaySecurityConfigTest {
                 .headers(headers -> headers.setBasicAuth("ivan", "ivan"))
                 .exchange()
                 .expectStatus().isForbidden()
-                .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "*");
+                .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:8443");
     }
 
     @TestConfiguration
