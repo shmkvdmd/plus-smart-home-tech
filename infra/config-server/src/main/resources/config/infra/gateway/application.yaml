@@ -1,30 +1,65 @@
+server:
+  port: 8080
+
+app:
+  security:
+    users:
+      - username: ivan
+        password: ivan
+        roles:
+          - USER
+      - username: anna
+        password: anna
+        roles:
+          - USER
+          - ADMIN
+
 spring:
   cloud:
     gateway:
-      discovery.locator.enabled: true
-    routes:
-      - id: order_service_route
-        uri: lb://order-service
-        predicates:
-          - Path=/order-service/**
-        filters:
-          - PrefixPath=/api/v1
-      - id: product_service_route
-        uri: lb://product-service
-        predicates:
-          - Path=/product-service/**
-        filters:
-          - PrefixPath=/api/v1
-          - name: Retry
-            args:
-              retries: 3
-              statuses: NOT_FOUND
-              exceptions: ProductNotFoundException
-              backoff:
-                firstBackoff: 10ms
-                maxBackoff: 50ms
-                factor: 2
-                basedOnPreviousValue: false
-
-server:
-  port: 8080
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+              - HEAD
+            allowedHeaders: "*"
+            maxAge: 3600
+      routes:
+        - id: product-service
+          uri: lb://product-service
+          predicates:
+            - Path=/api/products,/api/products/**,/api/categories,/api/categories/**
+        - id: inventory-service
+          uri: lb://inventory-service
+          predicates:
+            - Path=/api/inventory,/api/inventory/**
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/orders,/api/orders/**
+        - id: product-service-docs
+          uri: lb://product-service
+          predicates:
+            - Path=/product-service/swagger-ui.html,/product-service/swagger-ui/**,/product-service/v3/api-docs,/product-service/v3/api-docs.yaml,/product-service/v3/api-docs/**
+          filters:
+            - StripPrefix=1
+        - id: inventory-service-docs
+          uri: lb://inventory-service
+          predicates:
+            - Path=/inventory-service/swagger-ui.html,/inventory-service/swagger-ui/**,/inventory-service/v3/api-docs,/inventory-service/v3/api-docs.yaml,/inventory-service/v3/api-docs/**
+          filters:
+            - StripPrefix=1
+        - id: order-service-docs
+          uri: lb://order-service
+          predicates:
+            - Path=/order-service/swagger-ui.html,/order-service/swagger-ui/**,/order-service/v3/api-docs,/order-service/v3/api-docs.yaml,/order-service/v3/api-docs/**
+          filters:
+            - StripPrefix=1
