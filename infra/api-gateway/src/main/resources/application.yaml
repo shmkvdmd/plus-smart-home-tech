@@ -1,5 +1,96 @@
+server:
+  port: 8080
+
 spring:
   application:
     name: api-gateway
   config:
     import: configserver:http://localhost:8888
+  cloud:
+    config:
+      discovery:
+        enabled: true
+        service-id: config-server
+
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+
+      httpclient:
+        connect-timeout: 1000 # миллисекунды
+        response-timeout: 10s
+
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowed-origins: ["http://localhost:3000", "http://localhost:5173", "http://localhost:8443"]
+            allowed-methods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+            allowed-headers: ["*"]
+            exposed-headers: [Location]
+            allow-credentials: true
+            max-age: 3600
+
+      routes:
+        - id: product-service
+          uri: lb://product-service
+          predicates:
+            - Path=/api/products,/api/products/**,/api/categories,/api/categories/**
+          filters:
+            - name: Retry
+              args:
+                methods: [GET]
+                retries: 2
+                statuses: [BAD_GATEWAY, SERVICE_UNAVAILABLE, GATEWAY_TIMEOUT]
+                backoff: {firstBackoff: 100ms, maxBackoff: 500ms}
+
+        - id: inventory-service
+          uri: lb://inventory-service
+          predicates:
+            - Path=/api/inventory,/api/inventory/**
+          filters:
+            - name: Retry
+              args:
+                methods: [GET]
+                retries: 2
+                statuses: [BAD_GATEWAY, SERVICE_UNAVAILABLE, GATEWAY_TIMEOUT]
+                backoff: {firstBackoff: 100ms, maxBackoff: 500ms}
+
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/orders,/api/orders/**
+          filters:
+            - name: Retry
+              args:
+                methods: [GET]
+                retries: 2
+                statuses: [BAD_GATEWAY, SERVICE_UNAVAILABLE, GATEWAY_TIMEOUT]
+                backoff: {firstBackoff: 100ms, maxBackoff: 500ms}
+
+        - id: product-service-docs
+          uri: lb://product-service
+          predicates:
+            - Path=/product-service/swagger-ui.html,/product-service/swagger-ui/**,/product-service/v3/api-docs,/product-service/v3/api-docs.yaml,/product-service/v3/api-docs/**
+          filters:
+            - StripPrefix=1
+
+        - id: inventory-service-docs
+          uri: lb://inventory-service
+          predicates:
+            - Path=/inventory-service/swagger-ui.html,/inventory-service/swagger-ui/**,/inventory-service/v3/api-docs,/inventory-service/v3/api-docs.yaml,/inventory-service/v3/api-docs/**
+          filters:
+            - StripPrefix=1
+
+        - id: order-service-docs
+          uri: lb://order-service
+          predicates:
+            - Path=/order-service/swagger-ui.html,/order-service/swagger-ui/**,/order-service/v3/api-docs,/order-service/v3/api-docs.yaml,/order-service/v3/api-docs/**
+          filters:
+            - StripPrefix=1
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
