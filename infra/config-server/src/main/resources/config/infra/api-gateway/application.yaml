@@ -1,19 +1,6 @@
 server:
   port: 8080
 
-app:
-  security:
-    users:
-      - username: ivan
-        password: ivan
-        roles:
-          - USER
-      - username: anna
-        password: anna
-        roles:
-          - USER
-          - ADMIN
-
 spring:
   cloud:
     gateway:
@@ -119,3 +106,15 @@ spring:
               - Location
             allow-credentials: true
             max-age: 3600
+app:
+  security:
+    users:
+      - username: ivan
+        password: ivan
+        roles:
+          - USER
+      - username: anna
+        password: anna
+        roles:
+          - USER
+          - ADMIN

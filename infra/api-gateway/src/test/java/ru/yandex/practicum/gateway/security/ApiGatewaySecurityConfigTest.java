@@ -16,7 +16,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureWebTestClient
-class GatewaySecurityConfigTest {
+class ApiGatewaySecurityConfigTest {
 
     @Autowired
     private WebTestClient webTestClient;
