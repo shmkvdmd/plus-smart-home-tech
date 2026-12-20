@@ -1,5 +1,6 @@
 server:
   port: 0
+  forward-headers-strategy: framework
 
 spring:
   datasource:
@@ -14,3 +15,37 @@ spring:
   sql:
     init:
       mode: never
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+      client:
+        config:
+          default:
+            connectTimeout: 2000
+            readTimeout: 5000
+            loggerLevel: none
+          inventory-service:
+            connectTimeout: 1000
+            readTimeout: 3000
+            loggerLevel: basic
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 5
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        ignore-exceptions:
+          - feign.FeignException$FeignClientException
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 3s
+
+logging:
+  level:
+    ru.yandex.practicum.order.client.InventoryClient: DEBUG

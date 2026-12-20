@@ -56,6 +56,19 @@ public class InventoryService {
         return new ReserveResponse(true, inventoryItem.getQuantity() - inventoryItem.getReservedQuantity(), "Товар зарезервирован");
     }
 
+    @Transactional
+    public ReserveResponse release(ReserveRequest request) {
+        InventoryItem inventoryItem = getInventory(request.productId());
+        if (inventoryItem.getReservedQuantity() < request.quantity()) {
+            throw new IllegalArgumentException(String.format(
+                    "Нельзя снять резерв productId=%d: запрошено %d, зарезервировано %d",
+                    request.productId(), request.quantity(), inventoryItem.getReservedQuantity()));
+        }
+        inventoryItem.setReservedQuantity(inventoryItem.getReservedQuantity() - request.quantity());
+        repository.save(inventoryItem);
+        return new ReserveResponse(true, inventoryItem.getQuantity() - inventoryItem.getReservedQuantity(), "Резерв снят");
+    }
+
     private InventoryItem getInventory(Long productId) {
         return repository.findByProductId(productId)
                 .orElseThrow(() -> new NotFoundException("Складская запись не найдена"));
